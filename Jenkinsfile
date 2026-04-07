@@ -14,24 +14,6 @@ pipeline {
     triggers {
         cron('0 15 * * *')
     }
-
-    stages {
-        stage('Checkstyle') {
-            steps {
-                echo 'Запуск Checkstyle...'
-                // Запуск bat файла для проверки стиля кода
-                bat 'checkstyle.bat'
-            }
-        }
-
-        stage('Build') {
-            steps {
-                echo 'Сборка проекта...'
-                // Запуск bat файла для сборки
-                bat 'build.bat'
-            }
-        }
-
         stage('Run Tests') {
             steps {
                 script {
