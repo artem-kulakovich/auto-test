@@ -14,6 +14,8 @@ pipeline {
     triggers {
         cron('0 15 * * *')
     }
+
+    stages {
         stage('Run Tests') {
             steps {
                 script {
@@ -22,7 +24,7 @@ pipeline {
                         bat 'run-api-test.bat'
                     } else if (params.TEST_TYPE == 'WEB') {
                         echo 'Запуск WEB тестов...'
-                        bat 'run-web_test.bat'
+                        bat 'run-web-test.bat'
                     }
                 }
             }
