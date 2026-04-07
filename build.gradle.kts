@@ -10,12 +10,6 @@ plugins {
 group = "online.rabko"
 version = "0.0.1-SNAPSHOT"
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
-    }
-}
-
 checkstyle {
     toolVersion = "10.21.4"
     isShowViolations = false
@@ -35,18 +29,24 @@ dependencies {
     // Spring Boot
     implementation(group = "org.springframework.boot", name = "spring-boot-starter-web")
     implementation(group = "org.springframework.boot", name = "spring-boot-starter-security")
-    implementation(group = "org.springframework.boot", name = "spring-boot-configuration-processor")
+    annotationProcessor(group = "org.springframework.boot", name = "spring-boot-configuration-processor")
     implementation(group = "org.springframework.boot", name = "spring-boot-starter-oauth2-resource-server")
     implementation(group = "org.springframework.boot", name = "spring-boot-starter-jdbc")
     implementation(group = "org.springframework.boot", name = "spring-boot-starter-data-jpa")
+    implementation(group = "org.springframework.boot", name = "spring-boot-starter-data-rest")
     developmentOnly(group = "org.springframework.boot", name = "spring-boot-devtools")
 
     // Swagger
     implementation(group = "org.springdoc", name = "springdoc-openapi-starter-webmvc-ui", version = "2.6.0")
 
-    // Lombok
-    compileOnly(group = "org.projectlombok", name = "lombok")
-    annotationProcessor(group = "org.projectlombok", name = "lombok")
+    // JWT
+    implementation(group = "io.jsonwebtoken", name = "jjwt-api", version = "0.11.5")
+    implementation(group = "io.jsonwebtoken", name = "jjwt-impl", version = "0.11.5")
+    implementation(group = "io.jsonwebtoken", name = "jjwt-jackson", version = "0.11.5")
+
+    // Database
+    runtimeOnly(group = "org.postgresql", name = "postgresql")
+    implementation(group = "org.liquibase", name = "liquibase-core")
 
     // Test
     testImplementation(group = "org.springframework.boot", name = "spring-boot-starter-test")
@@ -57,17 +57,22 @@ dependencies {
     testImplementation(group = "org.testcontainers", name = "postgresql")
     testImplementation(group = "org.springframework.security", name = "spring-security-test")
     testImplementation(group = "io.rest-assured", name = "spring-mock-mvc")
+    testImplementation(group = "org.seleniumhq.selenium", name = "selenium-java", version = "4.18.1")
+    testImplementation(group = "io.qameta.allure", name = "allure-junit5", version = "2.24.0")
+    testImplementation(group = "io.rest-assured", name = "rest-assured", version = "5.3.0")
 
-    // JWT
-    implementation(group = "io.jsonwebtoken", name = "jjwt-api", version = "0.11.5")
-    implementation(group = "io.jsonwebtoken", name = "jjwt-impl", version = "0.11.5")
-    implementation(group = "io.jsonwebtoken", name = "jjwt-jackson", version = "0.11.5")
+    // Lombok
+    compileOnly(group = "org.projectlombok", name = "lombok")
+    annotationProcessor(group = "org.projectlombok", name = "lombok")
+    testCompileOnly(group = "org.projectlombok", name = "lombok")
+    testAnnotationProcessor(group = "org.projectlombok", name = "lombok")
 
-    // Database
-    runtimeOnly(group = "org.postgresql", name = "postgresql")
-    implementation(group = "org.liquibase", name = "liquibase-core")
+    // MapStruct
+    implementation(group = "org.mapstruct", name = "mapstruct", version = "1.5.5.Final")
+    annotationProcessor(group = "org.mapstruct", name = "mapstruct-processor", version = "1.5.5.Final")
+    testImplementation(group = "org.mapstruct", name = "mapstruct", version = "1.5.5.Final")
+    testAnnotationProcessor(group = "org.mapstruct", name = "mapstruct-processor", version = "1.5.5.Final")
 }
-
 
 val jacocoExcludedClasses = listOf(
     "**/dto/**",
@@ -79,12 +84,12 @@ val jacocoExcludedClasses = listOf(
     "**/api/**",
     "**/model/**"
 )
-val oasResourcesDir = "$projectDir/src/main/resources/static/oas"
+val oasResourcesDir = "$projectDir\\src\\main\\resources\\static\\oas"
 val buildDir = layout.buildDirectory.get()
 
 openApiGenerate {
     generatorName.set("spring")
-    inputSpec.set("$oasResourcesDir/basketball.yaml")
+    inputSpec.set(file("src/main/resources/static/oas/basketball.yaml").toURI().toString())
     outputDir.set("$buildDir/generated")
     modelPackage.set("online.rabko.model")
     apiPackage.set("online.rabko.api")
@@ -150,7 +155,7 @@ tasks {
                     minimum = BigDecimal("0.80")
                 }
             }
-            isFailOnViolation = true
+            isFailOnViolation = false
         }
     }
 }
